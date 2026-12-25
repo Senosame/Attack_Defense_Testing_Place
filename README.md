@@ -248,3 +248,23 @@ Phù hợp khi muốn giống thi thật: service ở VM1, kẻ tấn công ở 
 - **Console Windows không in được tiếng Việt**: các script Python đã tự chuyển stdout sang UTF-8; nếu vẫn lỗi, chạy `$env:PYTHONIOENCODING="utf-8"` trước.
 - **Build Docker lỗi mạng/pip**: lần build đầu cần Internet để pull base image và pip install.
 - **Checker báo `FAIL` ở `/ping?host=127.0.0.1` (Docker/Linux)**: kiểm tra container có ping được không (`docker compose exec vuln ping -c 1 127.0.0.1`); compose đã set `net.ipv4.ping_group_range` để user non-root ping được.
+
+---
+
+## Lab khác trong repo: Blue-Team Detection Lab (`blue-team-lab/`)
+
+Thư mục `blue-team-lab/` là một lab Docker độc lập (chỉ cần `docker` CLI, không cần `docker compose`) tập trung vào **thu thập log & phát hiện tấn công**:
+
+- Dịch vụ web cố tình có lỗ hổng: SQL injection (`/search`), brute force (`/login`), command injection (`/ping`).
+- Thu log: nginx access log (JSON), application log (JSON), exec log kiểu auditd (ftrace sensor vì kernel lab tắt audit), log phiên reverse shell.
+- Detector tự viết bằng Python (không phụ thuộc ngoài): phát hiện `SQLI_ATTEMPT`, `SQLI_ERROR`, `BRUTE_FORCE`, `BRUTE_FORCE_SUCCESS`, `COMMAND_INJECTION`, `REVERSE_SHELL`, `SUSPICIOUS_EXEC`.
+- Chạy nhanh:
+
+```bash
+cd blue-team-lab
+./lab.sh up
+./lab.sh demo
+./lab.sh down
+```
+
+Chi tiết kiến trúc, rule phát hiện, ánh xạ MITRE ATT&CK và bài tập mở rộng: xem [`blue-team-lab/README.md`](blue-team-lab/README.md).

@@ -1,0 +1,20 @@
+# Reference auditd rules for the same detections on a host where the Linux
+# audit subsystem is enabled (unlike this lab VM, where audit_enabled=0).
+#
+# Install auditd, copy relevant rules to /etc/audit/rules.d/adlab.rules and
+# run: augenrules --load && systemctl restart auditd
+# Query: ausearch -k exec -i   /   ausearch -k identity -i
+
+# Watch sensitive identity files
+-w /etc/passwd -p wa -k identity
+-w /etc/shadow -p wa -k identity
+
+# Log every execve (equivalent of the lab's ftrace exec sensor)
+-a always,exit -F arch=b64 -S execve -F key=exec
+-a always,exit -F arch=b32 -S execve -F key=exec
+
+# Watch the web root for tampering (adjust path to your deployment)
+# -w /var/www/html -p wa -k webroot
+
+# Ignore noisy reads from proc/sys (optional)
+-a never,exit -F dir=/proc -F key=exec
