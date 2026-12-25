@@ -1,0 +1,30 @@
+# /etc/audit/rules.d/adlab.rules  --  chay tren LINUX HOST/VM (khong phai trong container)
+#
+# Cach dung:
+#   1) Sua cac duong dan /duong/dan/that/toi/... cho dung host cua ban.
+#      (Trong Docker Desktop tren Windows KHONG co auditd -> dung inotifywait, xem README.)
+#   2) sudo augenrules --load
+#      sudo auditctl -l
+#   3) Khi can xem log:
+#      sudo ausearch -k flag_access -i
+#      sudo aureport --file -k flag_access
+#
+# Voi lab nay: neu mount flag tu host vao container, vd trong docker-compose.yml them
+#   volumes: ["./vuln-app/flag:/app/flag:ro"]
+# thi duong dan host can watch la .../ad-lab/vuln-app/flag.
+# (Mac dinh lab COPY flag vao image, flag nam trong overlay cua container.)
+
+# 1) Ai doc/ghi/doi thuoc tinh file flag
+-w /duong/dan/that/toi/flag -p rwa -k flag_access
+
+# 2) Moi lan thuc thi lenh (nguon goc RCE / reverse shell) - kha on, bat khi can dieu tra
+-a always,exit -F arch=b64 -S execve -k exec
+
+# 3) Ghi/sua file trong thu muc ung dung
+-w /duong/dan/that/toi/app -p wa -k app_write
+
+# 4) Dau hieu cai backdoor: cron, systemd, authorized_keys
+-w /etc/crontab -p wa -k cron_change
+-w /etc/cron.d/ -p wa -k cron_change
+-w /etc/systemd/system/ -p wa -k systemd_change
+-w /root/.ssh/authorized_keys -p wa -k ssh_key_change

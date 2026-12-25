@@ -1,0 +1,3 @@
+# Giữ LF cho mọi file text (đặc biệt scripts/*.sh chạy trong Linux/container)
+* text=auto eol=lf
+*.bat text eol=crlf

@@ -1,0 +1,2 @@
+Welcome to the lab! This is a normal note served by the Notes Service.
+Try: /download?file=defense-101.txt

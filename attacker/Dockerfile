@@ -1,0 +1,4 @@
+FROM alpine:3.20
+RUN apk add --no-cache bash curl python3 nmap jq
+WORKDIR /lab
+CMD ["sleep", "infinity"]

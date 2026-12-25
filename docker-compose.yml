@@ -1,0 +1,62 @@
+name: ad-lab
+
+services:
+  # Target lo hong (mac dinh): docker compose up -d --build
+  vuln:
+    build:
+      context: ./vuln-app
+      target: vuln
+    image: adlab/vuln:latest
+    container_name: ad-vuln
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    networks:
+      - adlab
+    sysctls:
+      # cho phep ping khong can quyen root (can khi hardened chay user 'app')
+      - "net.ipv4.ping_group_range=0 2147483647"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 3s
+
+  # Target da va (bat khi can): docker compose --profile hardened up -d --build
+  vuln-hardened:
+    profiles: ["hardened"]
+    build:
+      context: ./vuln-app
+      target: hardened
+    image: adlab/vuln:hardened
+    container_name: ad-vuln-hardened
+    restart: unless-stopped
+    ports:
+      - "5001:5000"
+    networks:
+      - adlab
+    sysctls:
+      - "net.ipv4.ping_group_range=0 2147483647"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 3s
+
+  # Container tan cong (curl, nmap, python3, bash, jq); scripts mount tai /lab
+  attacker:
+    build: ./attacker
+    image: adlab/attacker:latest
+    container_name: ad-attacker
+    restart: unless-stopped
+    networks:
+      - adlab
+    volumes:
+      - ./scripts:/lab:ro
+    command: ["sleep", "infinity"]
+
+networks:
+  adlab:
+    name: adlab

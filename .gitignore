@@ -1,0 +1,13 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Runtime output
+logs/
+backups/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db

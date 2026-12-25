@@ -1,0 +1,4 @@
+Patch first, then monitor.
+1. Fix the root cause.
+2. Keep the checker green.
+3. Watch the logs.
